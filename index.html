@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes"> <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Aras PlayStation Emulator</title>
+    <style>
+        /* --- GÖRSEL TASARIM (CSS) --- */
+        body {
+            margin: 0; padding: 0; background: #000; color: white;
+            font-family: 'Helvetica Neue', sans-serif; overflow: hidden; height: 100vh;
+        }
+
+        /* PS Meşhur Mavi Dalga Arka Planı */
+        .bg-wave {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(45deg, #001d3d 0%, #003566 50%, #000814 100%);
+            z-index: -1;
+        }
+
+        .container {
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; height: 100vh; text-align: center;
+        }
+
+        h1 { letter-spacing: 15px; font-weight: 200; text-shadow: 0 0 15px #00d4ff; margin-bottom: 20px; }
+
+        /* Menü Sistemi */
+        .menu { display: none; gap: 20px; z-index: 10; flex-wrap: wrap; justify-content: center; }
+        .card {
+            width: 140px; height: 180px; background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            cursor: pointer; backdrop-filter: blur(15px); transition: 0.3s;
+        }
+        .card:hover { transform: scale(1.1); background: rgba(0, 114, 206, 0.2); border-color: #00d4ff; }
+        .card i { font-size: 40px; margin-bottom: 10px; }
+
+        /* Kurulum Kutusu */
+        #boot-screen {
+            background: rgba(255, 255, 255, 0.1); padding: 40px;
+            border-radius: 30px; border: 1px dashed #00d4ff; z-index: 20;
+        }
+        .btn-boot {
+            background: #0072ce; color: white; border: none; padding: 15px 40px;
+            border-radius: 50px; font-weight: bold; cursor: pointer; margin-top: 20px;
+        }
+
+        /* SANAL TUŞLAR (iPad Köşelerine Yerleşim) */
+        .controls {
+            position: fixed; bottom: 40px; width: 90%; display: flex;
+            justify-content: space-between; pointer-events: none; z-index: 100;
+        }
+        .dpad, .buttons { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .row { display: flex; gap: 50px; }
+        .btn {
+            pointer-events: auto; width: 70px; height: 70px; background: rgba(255,255,255,0.15);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 24px; border: 1px solid rgba(255,255,255,0.3); -webkit-user-select: none;
+        }
+        .btn:active { background: rgba(0, 114, 206, 0.6); transform: scale(0.9); }
+        .tri { color: #47cf73; } .sqr { color: #f47b97; } .cir { color: #f84848; } .crs { color: #54a3ff; }
+
+        #info { position: fixed; bottom: 15px; font-size: 12px; color: #666; width: 100%; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="bg-wave"></div>
+
+<div class="container">
+    <h1 id="status-title">PS-OS BOOT</h1>
+
+    <div id="boot-screen">
+        <p>Sistem Yazılımı (BIOS/Firmware) Bekleniyor...</p>
+        <button class="btn-boot" onclick="document.getElementById('fwLoader').click()">DOSYAYI SEÇ VE KUR</button>
+        <input type="file" id="fwLoader" style="display: none;" onchange="startSystem(event)">
+    </div>
+
+    <div id="main-menu" class="menu">
+        <div class="card" onclick="alert('Lütfen önce bir oyun dosyası (.iso) seçin!')"><i>💿</i><p>OYUN BAŞLAT</p></div>
+        <div class="card"><i>🎮</i><p>KOL AYARI</p></div>
+        <div class="card"><i>⚙️</i><p>SİSTEM</p></div>
+    </div>
+</div>
+
+<div class="controls">
+    <div class="dpad">
+        <div class="btn">▲</div>
+        <div class="row"><div class="btn">◀</div><div class="btn">▶</div></div>
+        <div class="btn">▼</div>
+    </div>
+    <div class="buttons">
+        <div class="btn tri">△</div>
+        <div class="row"><div class="btn sqr">□</div><div class="btn cir">○</div></div>
+        <div class="btn crs">✕</div>
+    </div>
+</div>
+
+<div id="info">Kablosuz Bağlantı Aktif | iPad 9 Optimizasyonu</div>
+
+<script>
+    /* --- SİSTEM ZEKA (JS) --- */
+
+    function startSystem(event) {
+        if(event.target.files[0]) {
+            const title = document.getElementById('status-title');
+            const boot = document.getElementById('boot-screen');
+            const menu = document.getElementById('main-menu');
+
+            title.innerText = "YÜKLENİYOR...";
+            
+            // PlayStation Açılış Sesi Simülasyonu ve Geçiş
+            setTimeout(() => {
+                boot.style.display = 'none';
+                menu.style.display = 'flex';
+                title.innerText = "PLAYSTATION";
+                if(navigator.vibrate) navigator.vibrate([100, 50, 100]); // Açılış titreşimi
+            }, 2000);
+        }
+    }
+
+    // Bluetooth Kol Bağlantısı Kontrolü
+    window.addEventListener("gamepadconnected", (e) => {
+        document.getElementById('info').innerText = "🎮 Kol Bağlandı: " + e.gamepad.id;
+        document.getElementById('info').style.color = "#00d4ff";
+    });
+
+    // Tuşlara Basıldığında Titreşim
+    document.querySelectorAll('.btn').forEach(b => {
+        b.addEventListener('touchstart', (e) => {
+            if(navigator.vibrate) navigator.vibrate(15);
+        });
+    });
+</script>
+
+</body>
+</html>
